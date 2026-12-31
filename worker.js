@@ -51,40 +51,27 @@ export default {
           );
         }
 
-        const response = await fetch(
-          "https://api.groq.com/openai/v1/chat/completions",
+        const response = await env.AI.run(
+          "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
           {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": `Bearer ${env.GROQ_API_KEY}`
-            },
-            body: JSON.stringify({
-              model: "llama-3.3-70b-versatile",
-              messages: [
-                {
-                  role: "system",
-                  content:
-                    "Magyarul válaszoló, természetes, segítőkész hangasszisztens vagy. Röviden, érthetően és tudományosan válaszolj."
-                },
-                {
-                  role: "user",
-                  content: question
-                }
-              ],
-              temperature: 0.7,
-              max_tokens: 500
-            })
+            messages: [
+              {
+                role: "system",
+                content:
+                  "Magyarul válaszoló, természetes, segítőkész hangasszisztens vagy. Röviden, érthetően és tudományosan válaszolj."
+              },
+              {
+                role: "user",
+                content: question
+              }
+            ],
+            temperature: 0.7,
+            max_tokens: 500
           }
         );
 
-        if (!response.ok) {
-          throw new Error("AI API hiba: " + response.status);
-        }
-
-        const data = await response.json();
         const answer =
-          data.choices?.[0]?.message?.content ||
+          response?.response ||
           "Most nem sikerült választ kapnom.";
 
         return alexaResponse(answer);
@@ -121,4 +108,3 @@ function alexaResponse(text) {
     }
   );
 }
-
